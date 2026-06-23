@@ -1,0 +1,157 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+
+// 取得所有文章
+const allPosts = await getCollection('posts');
+
+// 動態統計標籤與對應的文章數量
+const tagCounts: Record<string, number> = {};
+allPosts.forEach((post) => {
+  post.data.tags.forEach((tag) => {
+    tagCounts[tag] = (tagCounts[tag] || 0) + 1;
+  });
+});
+
+const tags = Object.keys(tagCounts).sort((a, b) => tagCounts[b] - tagCounts[a]);
+
+// 標籤樣式對照
+function getTagClass(tag: string) {
+  if (tag === 'essay') return 'tag-essay';
+  if (tag === 'playbook') return 'tag-playbook';
+  if (tag === 'showcase') return 'tag-showcase';
+  if (tag === 'exploration') return 'tag-exploration';
+  return 'tag-generic';
+}
+
+function getTagLabel(tag: string) {
+  if (tag === 'essay') return '#隨筆 (Essay)';
+  if (tag === 'playbook') return '#指南 (Playbook)';
+  if (tag === 'showcase') return '#作品 (Showcase)';
+  if (tag === 'exploration') return '#專題 (Exploration)';
+  return `#${tag}`;
+}
+
+function getTagDescription(tag: string) {
+  if (tag === 'essay') return '思緒碎片、日常靈感與多巴胺的即時記錄。不追求嚴謹，保留最真實的隨筆。';
+  if (tag === 'playbook') return '實踐與學習經驗的整合指南。注重步驟、邏輯與可複製的知識。';
+  if (tag === 'showcase') return '自己做出來的二創音樂、設計模板或數位工具展示，本站變現的櫥窗。';
+  if (tag === 'exploration') return '處於 Hyperfocus 專注狀態下的深度探索，涉及哲學、互聯網美學等專題。';
+  return `關於 ${tag} 主題的相關文章。`;
+}
+---
+
+<Layout title="標籤地圖" description="探索多重潛能者的知識與內容標籤地圖">
+  <div class="tags-page-container">
+    <header class="page-header">
+      <h1 class="page-title">標籤地圖</h1>
+      <p class="page-subtitle">這是我的多重潛能地圖。在這裡，靈感不被目錄定義，而是以標籤網絡交織成型。</p>
+    </header>
+
+    <div class="tags-grid">
+      {tags.map((tag) => (
+        <div class={`tag-card glass-panel border-${tag === 'essay' || tag === 'playbook' || tag === 'showcase' || tag === 'exploration' ? tag : 'generic'}`}>
+          <div class="tag-card-header">
+            <a href={`/tags/${tag}`} class={`tag-badge ${getTagClass(tag)}`}>
+              {getTagLabel(tag)}
+            </a>
+            <span class="tag-count-bubble">{tagCounts[tag]} 篇文章</span>
+          </div>
+          <p class="tag-card-description">{getTagDescription(tag)}</p>
+          <a href={`/tags/${tag}`} class="view-posts-link">
+            瀏覽文章 →
+          </a>
+        </div>
+      ))}
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .tags-page-container {
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .page-header {
+    margin-bottom: 3.5rem;
+    text-align: center;
+  }
+
+  .page-title {
+    font-family: var(--font-title);
+    font-size: 2.8rem;
+    font-weight: 800;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, var(--text-primary) 30%, var(--text-secondary) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .page-subtitle {
+    font-size: 1.15rem;
+    color: var(--text-secondary);
+    max-width: 700px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  .tags-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 2rem;
+  }
+
+  .tag-card {
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    transition: var(--transition-smooth);
+  }
+
+  .tag-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.2rem;
+  }
+
+  .tag-count-bubble {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.05);
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    border: 1px solid var(--border-glass);
+  }
+
+  .tag-card-description {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+    flex-grow: 1;
+    line-height: 1.6;
+  }
+
+  .view-posts-link {
+    font-family: var(--font-title);
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    transition: var(--transition-smooth);
+    align-self: flex-start;
+  }
+
+  .view-posts-link:hover {
+    padding-left: 0.25rem;
+    color: var(--neon-primary);
+  }
+
+  /* 霓虹懸停邊框 */
+  .tag-card.border-essay:hover { border-color: var(--neon-essay); box-shadow: 0 4px 20px rgba(217, 70, 239, 0.1); }
+  .tag-card.border-playbook:hover { border-color: var(--neon-playbook); box-shadow: 0 4px 20px rgba(14, 165, 233, 0.1); }
+  .tag-card.border-showcase:hover { border-color: var(--neon-showcase); box-shadow: 0 4px 20px rgba(16, 185, 129, 0.1); }
+  .tag-card.border-exploration:hover { border-color: var(--neon-exploration); box-shadow: 0 4px 20px rgba(245, 158, 11, 0.1); }
+  .tag-card.border-generic:hover { border-color: var(--neon-primary); box-shadow: 0 4px 20px rgba(139, 92, 246, 0.1); }
+</style>

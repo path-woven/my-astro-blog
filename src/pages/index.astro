@@ -1,0 +1,262 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+
+// 取得所有文章並按日期排序
+const allPosts = await getCollection('posts');
+const sortedPosts = allPosts.sort(
+  (a, b) => new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime()
+);
+
+// 動態提取所有標籤及其數量
+const tagCounts: Record<string, number> = {};
+allPosts.forEach((post) => {
+  post.data.tags.forEach((tag) => {
+    tagCounts[tag] = (tagCounts[tag] || 0) + 1;
+  });
+});
+const tags = Object.keys(tagCounts);
+
+// 判斷類型標籤輔助函式
+function getTagClass(tag: string) {
+  if (tag === 'essay') return 'tag-essay';
+  if (tag === 'playbook') return 'tag-playbook';
+  if (tag === 'showcase') return 'tag-showcase';
+  if (tag === 'exploration') return 'tag-exploration';
+  return 'tag-generic';
+}
+
+function getTagLabel(tag: string) {
+  if (tag === 'essay') return '#隨筆';
+  if (tag === 'playbook') return '#指南';
+  if (tag === 'showcase') return '#作品';
+  if (tag === 'exploration') return '#專題';
+  return `#${tag}`;
+}
+---
+
+<Layout title="首頁" description="一個 AuDHD 多重潛能創作者的標籤驅動傘型利基部落格">
+  <!-- 創作者自介區塊 -->
+  <section class="hero-section glass-panel">
+    <div class="hero-content">
+      <h1 class="hero-title">
+        我是多重潛能者，<br/>
+        這是我不被定義的雨傘。
+      </h1>
+      <p class="hero-description">
+        身為一個 AuDHD 創作者，我大腦的興趣轉移極快。我拒絕使用傳統的死板欄目分類。
+        在這裡，我實踐「先寫文，後打標籤」的純 Tag 驅動寫作。從哲學隨筆、網頁開發指南，到二創音樂作品，你可以在下方探索這把雨傘覆蓋下的所有靈感碎片。
+      </p>
+    </div>
+  </section>
+
+  <!-- 標籤雲區塊 -->
+  <section class="tags-section">
+    <h2 class="section-title">標籤雲</h2>
+    <div class="tags-cloud">
+      {tags.map((tag) => (
+        <a href={`/tags/${tag}`} class={`tag-badge ${getTagClass(tag)}`}>
+          {getTagLabel(tag)} <span class="tag-count">({tagCounts[tag]})</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- 文章列表區塊 -->
+  <section class="posts-section">
+    <h2 class="section-title">最新文章</h2>
+    <div class="posts-grid">
+      {sortedPosts.map((post) => {
+        // 找到第一個類型標籤來做卡片高亮樣式
+        const mainTag = post.data.tags.find(t => ['essay', 'playbook', 'showcase', 'exploration'].includes(t)) || 'generic';
+        
+        return (
+          <article class={`post-card glass-panel border-${mainTag}`}>
+            <div class="card-meta">
+              <time datetime={post.data.pubDate.toString()}>
+                {new Date(post.data.pubDate).toLocaleDateString('zh-Hant', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric'
+                })}
+              </time>
+            </div>
+            
+            <h3 class="card-title">
+              <a href={`/posts/${post.slug}`} class="card-link">
+                {post.data.title}
+              </a>
+            </h3>
+            
+            <p class="card-description">{post.data.description}</p>
+            
+            <div class="card-tags">
+              {post.data.tags.map((tag) => (
+                <a href={`/tags/${tag}`} class={`tag-badge ${getTagClass(tag)}`}>
+                  {getTagLabel(tag)}
+                </a>
+              ))}
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+</Layout>
+
+<style>
+  /* Hero 區塊 */
+  .hero-section {
+    padding: 3.5rem;
+    margin-bottom: 4rem;
+    background-image: linear-gradient(135deg, rgba(139, 92, 246, 0.05) 0%, rgba(14, 165, 233, 0.05) 100%);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-section::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(217, 70, 239, 0.05) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .hero-title {
+    font-family: var(--font-title);
+    font-size: 2.8rem;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 1.5rem;
+    background: linear-gradient(135deg, var(--text-primary) 30%, var(--text-secondary) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-description {
+    font-size: 1.15rem;
+    color: var(--text-secondary);
+    max-width: 800px;
+    line-height: 1.8;
+  }
+
+  /* 標籤雲 */
+  .tags-section {
+    margin-bottom: 4rem;
+  }
+
+  .section-title {
+    font-family: var(--font-title);
+    font-size: 1.6rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .section-title::after {
+    content: '';
+    flex-grow: 1;
+    height: 1px;
+    background: var(--border-glass);
+  }
+
+  .tags-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+
+  .tag-count {
+    opacity: 0.6;
+    font-size: 0.75rem;
+    margin-left: 0.2rem;
+  }
+
+  /* 文章列表 */
+  .posts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 2rem;
+  }
+
+  .post-card {
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    position: relative;
+  }
+
+  .card-meta {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+  }
+
+  .card-title {
+    font-family: var(--font-title);
+    font-size: 1.4rem;
+    font-weight: 600;
+    line-height: 1.3;
+    margin-bottom: 1rem;
+  }
+
+  .card-link:hover {
+    background: linear-gradient(90deg, var(--neon-playbook), var(--neon-essay));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .card-description {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+    flex-grow: 1;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  /* 霓虹邊框發光 */
+  .post-card.border-essay:hover {
+    border-color: var(--neon-essay);
+    box-shadow: 0 8px 32px 0 rgba(217, 70, 239, 0.15);
+  }
+
+  .post-card.border-playbook:hover {
+    border-color: var(--neon-playbook);
+    box-shadow: 0 8px 32px 0 rgba(14, 165, 233, 0.15);
+  }
+
+  .post-card.border-showcase:hover {
+    border-color: var(--neon-showcase);
+    box-shadow: 0 8px 32px 0 rgba(16, 185, 129, 0.15);
+  }
+
+  .post-card.border-exploration:hover {
+    border-color: var(--neon-exploration);
+    box-shadow: 0 8px 32px 0 rgba(245, 158, 11, 0.15);
+  }
+
+  @media (max-width: 640px) {
+    .hero-section {
+      padding: 2rem;
+    }
+    .hero-title {
+      font-size: 2rem;
+    }
+  }
+</style>

@@ -1,0 +1,173 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+
+// 動態路由生成
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await post.render();
+
+// 判斷是否為 showcase 並具備下載連結
+const isShowcase = post.data.tags.includes('showcase');
+const hasDownload = !!post.data.downloadUrl;
+
+// 判斷類型標籤樣式
+function getTagClass(tag: string) {
+  if (tag === 'essay') return 'tag-essay';
+  if (tag === 'playbook') return 'tag-playbook';
+  if (tag === 'showcase') return 'tag-showcase';
+  if (tag === 'exploration') return 'tag-exploration';
+  return 'tag-generic';
+}
+
+function getTagLabel(tag: string) {
+  if (tag === 'essay') return '#隨筆';
+  if (tag === 'playbook') return '#指南';
+  if (tag === 'showcase') return '#作品';
+  if (tag === 'exploration') return '#專題';
+  return `#${tag}`;
+}
+---
+
+<Layout title={post.data.title} description={post.data.description}>
+  <article class="post-container glass-panel">
+    <!-- 文章頭部資訊 -->
+    <header class="post-header">
+      <div class="post-meta">
+        <time datetime={post.data.pubDate.toString()}>
+          {new Date(post.data.pubDate).toLocaleDateString('zh-Hant', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+          })}
+        </time>
+      </div>
+      
+      <h1 class="post-title">{post.data.title}</h1>
+      
+      <div class="post-tags">
+        {post.data.tags.map((tag) => (
+          <a href={`/tags/${tag}`} class={`tag-badge ${getTagClass(tag)}`}>
+            {getTagLabel(tag)}
+          </a>
+        ))}
+      </div>
+    </header>
+
+    <!-- 變現 CTA 頂部展示 -->
+    {isShowcase && hasDownload && (
+      <div class="showcase-cta-box glass-panel">
+        <div class="cta-info">
+          <h3>本篇包含數位作品</h3>
+          <p>點擊下方按鈕即可下載或前往購買該作品。</p>
+        </div>
+        <a href={post.data.downloadUrl} target="_blank" rel="noopener noreferrer" class="btn-neon btn-showcase">
+          獲取作品
+        </a>
+      </div>
+    )}
+
+    <!-- Markdown 內容渲染 -->
+    <div class="prose">
+      <Content />
+    </div>
+
+    <!-- 變現 CTA 底部重複，方便讀完後轉化 -->
+    {isShowcase && hasDownload && (
+      <footer class="post-footer-cta">
+        <div class="showcase-cta-box glass-panel">
+          <div class="cta-info">
+            <h3>喜歡這個作品嗎？</h3>
+            <p>這是我用心製作的專案，你可以立即下載或購買。</p>
+          </div>
+          <a href={post.data.downloadUrl} target="_blank" rel="noopener noreferrer" class="btn-neon btn-showcase">
+            立即獲取作品
+          </a>
+        </div>
+      </footer>
+    )}
+  </article>
+</Layout>
+
+<style>
+  .post-container {
+    padding: 3.5rem;
+    max-width: 850px;
+    margin: 0 auto;
+  }
+
+  .post-header {
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border-glass);
+    padding-bottom: 2rem;
+  }
+
+  .post-meta {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+  }
+
+  .post-title {
+    font-family: var(--font-title);
+    font-size: 2.5rem;
+    font-weight: 800;
+    line-height: 1.25;
+    margin-bottom: 1.5rem;
+    color: var(--text-primary);
+  }
+
+  .post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  /* 變現 CTA Box */
+  .showcase-cta-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 2rem;
+    margin: 2rem 0;
+    border-color: rgba(16, 185, 129, 0.25);
+    background: rgba(16, 185, 129, 0.03);
+  }
+
+  .cta-info h3 {
+    font-family: var(--font-title);
+    color: var(--neon-showcase);
+    font-size: 1.2rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .cta-info p {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+  }
+
+  .post-footer-cta {
+    margin-top: 4rem;
+  }
+
+  @media (max-width: 640px) {
+    .post-container {
+      padding: 1.5rem;
+    }
+    .post-title {
+      font-size: 1.8rem;
+    }
+    .showcase-cta-box {
+      flex-direction: column;
+      gap: 1rem;
+      text-align: center;
+    }
+  }
+</style>

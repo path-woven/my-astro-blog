@@ -1,0 +1,199 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+
+// 動態路由生成
+export async function getStaticPaths() {
+  const allPosts = await getCollection('posts');
+  
+  // 收集所有出現的標籤
+  const tags = new Set<string>();
+  allPosts.forEach((post) => {
+    post.data.tags.forEach((tag) => tags.add(tag));
+  });
+
+  return Array.from(tags).map((tag) => {
+    // 篩選出包含該標籤的文章
+    const filteredPosts = allPosts.filter((post) => post.data.tags.includes(tag));
+    return {
+      params: { tag },
+      props: { posts: filteredPosts },
+    };
+  });
+}
+
+const { tag } = Astro.params;
+const { posts } = Astro.props;
+
+// 按時間從新到舊排序
+const sortedPosts = posts.sort(
+  (a, b) => new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime()
+);
+
+// 標籤樣式對照
+function getTagClass(tag: string) {
+  if (tag === 'essay') return 'tag-essay';
+  if (tag === 'playbook') return 'tag-playbook';
+  if (tag === 'showcase') return 'tag-showcase';
+  if (tag === 'exploration') return 'tag-exploration';
+  return 'tag-generic';
+}
+
+function getTagLabel(tag: string) {
+  if (tag === 'essay') return '#隨筆 (Essay)';
+  if (tag === 'playbook') return '#指南 (Playbook)';
+  if (tag === 'showcase') return '#作品 (Showcase)';
+  if (tag === 'exploration') return '#專題 (Exploration)';
+  return `#${tag}`;
+}
+---
+
+<Layout title={`標籤: ${tag}`} description={`關於 ${tag} 標籤的文章彙整列表`}>
+  <div class="tag-page-container">
+    <header class="tag-header">
+      <span class={`tag-badge ${getTagClass(tag as string)} tag-large`}>
+        {getTagLabel(tag as string)}
+      </span>
+      <h1 class="tag-title">標籤彙整</h1>
+      <p class="tag-subtitle">
+        共找到 <strong>{posts.length}</strong> 篇標記了這個標籤的文章。
+      </p>
+    </header>
+
+    <div class="posts-list">
+      {sortedPosts.map((post) => {
+        const mainTag = post.data.tags.find(t => ['essay', 'playbook', 'showcase', 'exploration'].includes(t)) || 'generic';
+        
+        return (
+          <article class={`post-row-card glass-panel border-${mainTag}`}>
+            <div class="post-row-content">
+              <span class="post-row-date">
+                {new Date(post.data.pubDate).toLocaleDateString('zh-Hant', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric'
+                })}
+              </span>
+              <h2 class="post-row-title">
+                <a href={`/posts/${post.slug}`} class="post-row-link">
+                  {post.data.title}
+                </a>
+              </h2>
+              <p class="post-row-description">{post.data.description}</p>
+              <div class="post-row-tags">
+                {post.data.tags.map((t) => (
+                  <a href={`/tags/${t}`} class={`tag-badge ${getTagClass(t)}`}>
+                    {getTagLabel(t)}
+                  </a>
+                ))}
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+    
+    <div class="back-navigation">
+      <a href="/tags" class="back-link">← 返回標籤地圖</a>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .tag-page-container {
+    max-width: 850px;
+    margin: 0 auto;
+  }
+
+  .tag-header {
+    text-align: center;
+    margin-bottom: 4rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .tag-large {
+    font-size: 1.1rem;
+    padding: 0.5rem 1.2rem;
+  }
+
+  .tag-title {
+    font-family: var(--font-title);
+    font-size: 2.2rem;
+    font-weight: 800;
+  }
+
+  .tag-subtitle {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+  }
+
+  /* 文章行卡片列表 */
+  .posts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .post-row-card {
+    padding: 2rem;
+    transition: var(--transition-smooth);
+  }
+
+  .post-row-date {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  .post-row-title {
+    font-family: var(--font-title);
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+  }
+
+  .post-row-link:hover {
+    background: linear-gradient(90deg, var(--neon-playbook), var(--neon-essay));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .post-row-description {
+    font-size: 1rem;
+    color: var(--text-secondary);
+    margin-bottom: 1.25rem;
+  }
+
+  .post-row-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  /* 霓虹邊框 */
+  .post-row-card.border-essay:hover { border-color: var(--neon-essay); box-shadow: 0 4px 20px rgba(217, 70, 239, 0.1); }
+  .post-row-card.border-playbook:hover { border-color: var(--neon-playbook); box-shadow: 0 4px 20px rgba(14, 165, 233, 0.1); }
+  .post-row-card.border-showcase:hover { border-color: var(--neon-showcase); box-shadow: 0 4px 20px rgba(16, 185, 129, 0.1); }
+  .post-row-card.border-exploration:hover { border-color: var(--neon-exploration); box-shadow: 0 4px 20px rgba(245, 158, 11, 0.1); }
+  .post-row-card.border-generic:hover { border-color: var(--neon-primary); box-shadow: 0 4px 20px rgba(139, 92, 246, 0.1); }
+
+  .back-navigation {
+    margin-top: 4rem;
+    text-align: center;
+  }
+
+  .back-link {
+    font-family: var(--font-title);
+    font-weight: 600;
+    color: var(--text-secondary);
+    transition: var(--transition-smooth);
+  }
+
+  .back-link:hover {
+    color: var(--text-primary);
+  }
+</style>

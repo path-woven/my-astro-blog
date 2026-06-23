@@ -1,0 +1,231 @@
+/* --- Google Fonts --- */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;550;700&family=Outfit:wght@400;600;800&display=swap');
+
+/* --- 變數宣告 --- */
+:root {
+  --font-title: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* 配色系統 */
+  --bg-main: #060913;
+  --bg-card: rgba(13, 20, 38, 0.6);
+  --border-glass: rgba(255, 255, 255, 0.08);
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  /* 霓虹色系 */
+  --neon-essay: #d946ef;
+  --neon-essay-glow: rgba(217, 70, 239, 0.4);
+  
+  --neon-playbook: #0ea5e9;
+  --neon-playbook-glow: rgba(14, 165, 233, 0.4);
+  
+  --neon-showcase: #10b981;
+  --neon-showcase-glow: rgba(16, 185, 129, 0.4);
+  
+  --neon-exploration: #f59e0b;
+  --neon-exploration-glow: rgba(245, 158, 11, 0.4);
+
+  --neon-primary: #8b5cf6;
+  --neon-primary-glow: rgba(139, 92, 246, 0.3);
+
+  /* 動畫速度 */
+  --transition-smooth: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* --- 全域設定 --- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  line-height: 1.6;
+  overflow-x: hidden;
+  background-image: 
+    radial-gradient(circle at 10% 20%, rgba(139, 92, 246, 0.08) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(14, 165, 233, 0.08) 0%, transparent 40%);
+  background-attachment: fixed;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* --- 玻璃擬態與佈局組件 --- */
+.glass-panel {
+  background: var(--bg-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-glass);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  transition: var(--transition-smooth);
+}
+
+.glass-panel:hover {
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 8px 32px 0 rgba(139, 92, 246, 0.1);
+}
+
+/* --- 標籤樣式 --- */
+.tag-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-family: var(--font-title);
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  transition: var(--transition-smooth);
+  cursor: pointer;
+}
+
+.tag-badge.tag-essay {
+  background: rgba(217, 70, 239, 0.1);
+  color: var(--neon-essay);
+  border-color: rgba(217, 70, 239, 0.2);
+}
+.tag-badge.tag-essay:hover {
+  background: var(--neon-essay);
+  color: #000;
+  box-shadow: 0 0 12px var(--neon-essay-glow);
+}
+
+.tag-badge.tag-playbook {
+  background: rgba(14, 165, 233, 0.1);
+  color: var(--neon-playbook);
+  border-color: rgba(14, 165, 233, 0.2);
+}
+.tag-badge.tag-playbook:hover {
+  background: var(--neon-playbook);
+  color: #000;
+  box-shadow: 0 0 12px var(--neon-playbook-glow);
+}
+
+.tag-badge.tag-showcase {
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--neon-showcase);
+  border-color: rgba(16, 185, 129, 0.2);
+}
+.tag-badge.tag-showcase:hover {
+  background: var(--neon-showcase);
+  color: #000;
+  box-shadow: 0 0 12px var(--neon-showcase-glow);
+}
+
+.tag-badge.tag-exploration {
+  background: rgba(245, 158, 11, 0.1);
+  color: var(--neon-exploration);
+  border-color: rgba(245, 158, 11, 0.2);
+}
+.tag-badge.tag-exploration:hover {
+  background: var(--neon-exploration);
+  color: #000;
+  box-shadow: 0 0 12px var(--neon-exploration-glow);
+}
+
+/* 預設其他標籤樣式 */
+.tag-badge.tag-generic {
+  background: rgba(139, 92, 246, 0.1);
+  color: var(--neon-primary);
+  border-color: rgba(139, 92, 246, 0.2);
+}
+.tag-badge.tag-generic:hover {
+  background: var(--neon-primary);
+  color: var(--text-primary);
+  box-shadow: 0 0 12px var(--neon-primary-glow);
+}
+
+/* --- 按鈕樣式 --- */
+.btn-neon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.8rem 1.6rem;
+  border-radius: 8px;
+  font-family: var(--font-title);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: linear-gradient(135deg, var(--neon-primary) 0%, #a855f7 100%);
+  color: var(--text-primary);
+  border: none;
+  box-shadow: 0 4px 20px var(--neon-primary-glow);
+  cursor: pointer;
+  transition: var(--transition-smooth);
+}
+
+.btn-neon:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 25px rgba(139, 92, 246, 0.6);
+}
+
+.btn-neon:active {
+  transform: translateY(0);
+}
+
+/* 作品推廣按鈕 */
+.btn-showcase {
+  background: linear-gradient(135deg, var(--neon-showcase) 0%, #059669 100%);
+  box-shadow: 0 4px 20px var(--neon-showcase-glow);
+}
+
+.btn-showcase:hover {
+  box-shadow: 0 4px 25px rgba(16, 185, 129, 0.6);
+}
+
+/* --- 文章內容樣式 (Markdown) --- */
+.prose {
+  font-family: var(--font-body);
+  font-size: 1.1rem;
+  color: #e2e8f0;
+}
+
+.prose h1, .prose h2, .prose h3 {
+  font-family: var(--font-title);
+  color: var(--text-primary);
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+
+.prose h1 { font-size: 2rem; border-bottom: 1px solid var(--border-glass); padding-bottom: 0.5rem; }
+.prose h2 { font-size: 1.6rem; }
+.prose h3 { font-size: 1.3rem; }
+
+.prose p {
+  margin-bottom: 1.5rem;
+}
+
+.prose ul, .prose ol {
+  margin-bottom: 1.5rem;
+  padding-left: 1.5rem;
+}
+
+.prose li {
+  margin-bottom: 0.5rem;
+}
+
+.prose blockquote {
+  border-left: 4px solid var(--neon-primary);
+  background: rgba(139, 92, 246, 0.05);
+  padding: 1rem 1.5rem;
+  margin: 1.5rem 0;
+  border-radius: 0 8px 8px 0;
+  font-style: italic;
+}
+
+.prose hr {
+  border: 0;
+  height: 1px;
+  background: var(--border-glass);
+  margin: 2rem 0;
+}
