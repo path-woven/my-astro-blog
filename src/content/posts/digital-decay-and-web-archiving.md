@@ -19,7 +19,7 @@ tags: ["tech", "web-archiving", "digital-preservation", "idle-computing"]
 
 資料消失的風險促成了大規模搶救行動。2025 年 8 月 Google 宣布關閉 goo.gl 短網址服務，ArchiveTeam 隨即啟動專案，在服務關閉前備份了 37.5 億個 goo.gl 連結。同年初，當美國聯邦政府網站資料面臨消失風險時，資料保存者也發起了類似的備份行動。
 
-作為熟悉 WARC (Web ARChive) 格式的使用者，我清楚獨立網站與早期社群資源缺乏商業備援機制。免費空間倒閉或論壇關站，會直接抹除這部分網路文化。
+作為資深網民，我清楚獨立網站與早期社群資源缺乏商業備援機制。每當免費空間倒閉或論壇關站，會直接抹除這部分網路文化。
 
 本文介紹 ArchiveTeam Warrior、ArchiveBox 與 pywb 的運作方式，說明如何使用個人設備參與網路資料保存。
 
