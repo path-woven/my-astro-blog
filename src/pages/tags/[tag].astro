@@ -75,7 +75,7 @@ function getTagLabel(tag: string) {
                 })}
               </span>
               <h2 class="post-row-title">
-                <a href={`/posts/${post.slug}`} class="post-row-link">
+                <a href={`/posts/${post.slug || post.id}`} class="post-row-link">
                   {post.data.title}
                 </a>
               </h2>

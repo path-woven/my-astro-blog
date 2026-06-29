@@ -83,7 +83,7 @@ function getTagLabel(tag: string) {
             </div>
             
             <h3 class="card-title">
-              <a href={`/posts/${post.slug}`} class="card-link">
+              <a href={`/posts/${post.slug || post.id}`} class="card-link">
                 {post.data.title}
               </a>
             </h3>
