@@ -9,31 +9,27 @@ tags: ["tech", "web-archiving", "digital-preservation", "idle-computing"]
 
 *（本篇為「貢獻閒置資源」系列第二期。上一篇討論[物理與醫學運算](/posts/idle-computing/)，本篇專注於網路歷史保存。）*
 
-網址會過期。當站長停止續費伺服器，託管在上面的早期部落格文章、絕版軟體教學，或是經典論壇的討論記錄，就會變成 404 錯誤。
+網址會過期。你曾在某個論壇寫下的萬字長文、收藏的神級軟體教學，只要站長一忘記繳信用卡費，這些心血就會瞬間從世界上蒸發。
 
-## 正在消失的網路歷史 (Digital Decay)
+這就是數位衰退（Digital Decay）。而你的閒置電腦，可以參與搶救。本文教你怎麼做。
 
-2026 年 3 月，New Design Congress 的 Cade Diehm 發表文章《當伺服器變暗，誰會記得我們？》(Who Will Remember Us When The Servers Go Dark?)，點出網路基礎建設的脆弱性。
+## 正在消失的網路歷史
 
-數據印證了這個趨勢。Pew Research Center 2024 年的報告《當線上內容消失》指出，2013 年存在的網頁中，38% 已無法連線 (Link Rot)。維基百科的參考文獻也有 54% 包含死連結。
+Pew Research Center 2024 年的報告指出，2013 年存在的網頁中，高達 38% 已無法連線。連維基百科的參考文獻，都有超過一半包含死連結。
 
-資料消失的風險促成了大規模搶救行動。2025 年 8 月 Google 宣布關閉 goo.gl 短網址服務，ArchiveTeam 隨即啟動專案，在服務關閉前備份了 37.5 億個 goo.gl 連結。同年初，當美國聯邦政府網站資料面臨消失風險時，資料保存者也發起了類似的備份行動。
+那些用愛發電的獨立網站、早期社群與免費空間，背後沒有大公司的雲端備份撐腰。一旦關站，連屍骨都找不到。
 
-作為資深網民，我清楚獨立網站與早期社群資源缺乏商業備援機制。每當免費空間倒閉或論壇關站，會直接抹除這部分網路文化。
+Google 關閉 goo.gl 短網址服務時，數以億計的短連結面臨永久失效。這類事件催生了一批開源搶救工具——以下三套，你今晚就能跑起來。
 
-本文介紹 ArchiveTeam Warrior、ArchiveBox 與 pywb 的運作方式，說明如何使用個人設備參與網路資料保存。
+## 1. ArchiveTeam Warrior：網路歷史搶救車
 
-## 1. ArchiveTeam Warrior
+當大型網站宣布關閉，[ArchiveTeam](https://tracker.archiveteam.org/) 會發起備份任務。
 
-當大型網站宣布關閉，[ArchiveTeam](https://archiveteam.org/) 會發起備份任務。這是一個由程式開發者與檔案管理員組成的志願者組織。
+**ArchiveTeam Warrior** 把你家閒置的網路頻寬變成一台分散式爬蟲節點。目標網站被拔插頭前，它會衝進去把資料全數抓下來，自動上傳到網際網路檔案館 (Internet Archive)。
 
-他們提供名為 **ArchiveTeam Warrior** 的 Docker 容器。部署後，容器會連接 ArchiveTeam 的 Tracker 伺服器領取任務，並使用你的網路頻寬下載即將關閉的網站內容。系統打包這些檔案後，會自動上傳至 Internet Archive (網際網路檔案館)。
+### 部署方式 1：Docker Compose
 
-這項工具將個人閒置頻寬轉化為分散式網路爬蟲，在網站伺服器關閉前搶救公開資料。
-
-### 部署方式 (ArchiveTeam Warrior)
-
-使用 Docker Compose 啟動 ArchiveTeam Warrior 是最便捷的方式：
+使用 Docker 啟動是最輕量也最便捷的方式：
 
 ```yaml
 services:
@@ -44,61 +40,132 @@ services:
     ports:
       - "8001:8001"
     environment:
-      - DOWNLOADER=your_nickname_here  # 替換為你的暱稱
+      - DOWNLOADER=your_nickname_here  # 替換為你在排行榜上的暱稱
       - SELECTED_PROJECT=auto          # 'auto' 會自動選擇最急迫的專案
 ```
 
-將上述內容存為 `docker-compose.yml` 後，執行 `docker compose up -d` 即可在背景啟動。啟動後可透過瀏覽器造訪 `http://localhost:8001` 進入網頁管理介面。
+將上述內容存為 `docker-compose.yml` 後，執行 `docker compose up -d` 即可在背景啟動。打開 `http://localhost:8001`，就能看到網頁控制台，觀察節點正在抓取哪些頁面。
 
-## 2. ArchiveBox 與 pywb
+![ArchiveTeam Warrior 網頁控制台設定畫面](/images/archiveteam-warrior-settings-real.png)
+*初次啟動時，需要進入設定頁面輸入你的暱稱 (Your nickname)，讓你的貢獻記錄在排行榜上。*
 
-Internet Archive 的「Save Page Now」功能有時會因為佇列過長或網站的防爬蟲機制而失效。**ArchiveBox** 提供自架存檔方案，讓你管理個人的備份資料。
+![ArchiveTeam Warrior 正在運作的畫面](/images/archiveteam-warrior-working-real.png)
+*Warrior 實際運作中的畫面：左側顯示當前任務狀態（"The warrior is working on a project."），右側則是正在抓取的大量 URL 清單與上傳進度。*
 
-[ArchiveBox](https://archivebox.io/) 會擷取目標網頁的 HTML 原始碼，產生 PDF、PNG 與標準的 **WARC** 檔案格式。使用者可以撰寫腳本，將劇情考據或技術論壇教學直接封存到本地硬碟。
+### 部署方式 2：虛擬機 (VirtualBox / VMware)
+
+如果你不想處理 Docker 或指令，官方也提供了開箱即用的虛擬機映像檔：
+
+1. 前往 [ArchiveTeam 官網](https://tracker.archiveteam.org/) 下載副檔名為 `.ova` 的虛擬機檔案。
+2. 下載並安裝 VirtualBox（官方最推薦）或 VMware。
+3. 點擊「匯入應用裝置 (Import Appliance)」，選擇下載的 `.ova` 檔案。
+4. 啟動該虛擬機。開機完成後，畫面上會顯示一組內部 IP（例如 `192.168.x.x`）。
+5. 在你電腦的瀏覽器輸入該 IP，就能進入網頁控制台設定你的暱稱並開始運作。
+
+## 2. ArchiveBox 與 pywb：你的私人檔案館
+
+有時候你只想備份自己珍藏的論壇教學或考據文章。[ArchiveBox](https://github.com/ArchiveBox/ArchiveBox) 是一套開源的自架網頁存檔方案，支援抓取書籤、RSS 訂閱、社群貼文與影音檔案。
+
+輸出格式涵蓋 HTML、PDF、PNG、WARC、MP4——全部存在你自己的硬碟裡。
 
 ### 部署方式 (ArchiveBox)
 
-官方推薦使用 Docker Compose 進行安裝與管理：
+官方推薦使用 Docker Compose 進行初始化與啟動：
 
 ```bash
-mkdir archivebox && cd archivebox
-curl -O https://raw.githubusercontent.com/ArchiveBox/ArchiveBox/master/docker-compose.yml
+mkdir -p ~/archivebox/data && cd ~/archivebox
+curl -fsSL 'https://docker-compose.archivebox.io' > docker-compose.yml
+
+# 初始化並設定管理員帳號密碼
 docker-compose run archivebox init --setup
+
+# 啟動服務
 docker-compose up -d
 ```
 
-服務啟動後，預設可透過 `http://localhost:8000` 存取管理介面，輸入初始化時建立的帳號密碼即可開始封存網頁。
+啟動後，造訪 `http://localhost:8000` 並登入，你就能開始貼上網址，建立個人的網際網路檔案館。
 
-### pywb
+![ArchiveBox 封存網頁的介面](/images/archivebox-real.png)
+*ArchiveBox 的管理介面，輸入網址後它會在背景自動抓取，並產生 PDF 與 WARC 格式的備份。*
 
-儲存 WARC 檔案後，需要工具解析內容。**pywb (Python Wayback)** 提供這個功能。
+### 部署 pywb 解析 WARC 檔案
 
-pywb 讀取 WARC 檔案並在本地端建立伺服器環境。它處理網頁請求，從 WARC 檔案中提取對應的圖片、CSS 和 HTML。這讓瀏覽器能正確渲染封存的網頁，呈現備份當時的版面。
+ArchiveBox 儲存的 WARC 檔案是業界標準格式，但你需要工具來「重播」它。[pywb (Python Wayback)](https://github.com/webrecorder/pywb) 就是為此設計——在本地端建立一個時光機環境，忠實重現網頁被封存時的排版與互動。
 
-## 3. Kiwix 與 Zimfarm
+官方推薦透過 Docker 快速啟動。假設你已經有一個 WARC 檔案放在 `./source` 資料夾，你可以這樣掛載並匯入：
 
-網路基礎設施並非全球普及。對於處於網路審查區域、偏遠地區或是海上航行的船隻而言，無法直接連線至維基百科等線上知識庫。
+```bash
+# 初始化 Collection 並匯入 WARC 檔案
+docker run --rm \
+  -e INIT_COLLECTION=my-archive \
+  -v ./pywb-data:/webarchive \
+  -v ./source:/source \
+  webrecorder/pywb wb-manager add my-archive /source/my_warc.warc.gz
 
-**Kiwix** 是一個開源的離線瀏覽器專案，專門讀取高壓縮比的 `.zim` 檔案格式。這項技術讓使用者能將完整的維基百科、古騰堡計畫書籍或 TED 演講儲存在 USB 隨身碟中，在無網路環境下瀏覽。
+# 啟動 pywb 時光機伺服器
+docker run -d -p 8080:8080 -v ./pywb-data:/webarchive webrecorder/pywb wayback
+```
 
-將數百 GB、包含數百萬條目的線上百科打包為單一的 `.zim` 壓縮檔，需要極高的運算資源。這正是 **Zimfarm** 解決的問題。Zimfarm 是一個分散式任務分配中心，將資料壓縮工作切割並分發給全球志願者的伺服器。當設備執行 Zimfarm 節點時，即是提供 CPU 與記憶體，協助將人類知識庫轉換為離線版本，供網路受限地區使用。
+如果你偏好使用 Python 環境，也可以直接透過 pip 安裝：
+
+```bash
+pip install pywb
+
+# 初始化資料夾並匯入檔案
+wb-manager init my-archive
+wb-manager add my-archive ./source/my_warc.warc.gz
+
+# 啟動服務
+wayback
+```
+
+![pywb Collection 搜尋介面](/images/pywb-replay.png)
+*pywb 啟動後的 Collection Search Page：輸入 URL 即可搜尋已封存的網頁快照，支援在本地端完整重播 WARC 檔案中的歷史頁面。*
+
+## 3. Kiwix 與 Zimfarm：離線版的人類大腦
+
+網路並沒有你想像中那麼普及。對於海上航行的貨輪、偏遠地區，或是身處網路審查國家的學生而言，連上維基百科都是一種奢侈。
+
+[Kiwix](https://www.kiwix.org/en/) 是一個開源的離線瀏覽器，專門讀取 `.zim` 格式的高壓縮檔，讓你把整個維基百科、TED 演講裝進 USB 裡。
+
+要將數百 GB 的百科全書壓縮成單一 `.zim` 檔案，需要大量運算資源。[Zimfarm](https://github.com/openzim/zimfarm) 將這些壓縮工作分配給全球志願者的伺服器。你的 Zimfarm 節點跑出來的每一個 `.zim` 檔，都會被送往無法連網的地區供人離線閱讀。
+
+### 部署方式 (Kiwix Server)
+
+如果你想在內網分享已下載的 `.zim` 檔案，可以使用 `kiwix-serve`：
+
+```yaml
+services:
+  kiwix-serve:
+    image: ghcr.io/kiwix/kiwix-serve:latest
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/data  # 將你的 .zim 檔案放在這個目錄
+    command: "*.zim"
+```
+
+![Kiwix 離線瀏覽維基百科](/images/kiwix-real.png)
+*透過 Kiwix 讀取高度壓縮的 .zim 檔案，即使在沒有網路的環境，也能流暢瀏覽完整的維基百科。*
 
 ### 部署方式 (Zimfarm Worker)
 
-成為 Zimfarm 節點（Worker）的硬體門檻較高。官方建議設備需要至少 2GB 記憶體、3 個 CPU 核心，並具備穩定的高頻寬網路。
-
-Zimfarm Worker 本身透過 Docker 容器執行。設定前需要透過 SSH 金鑰向官方註冊帳號，獲得授權後，使用官方腳本部署：
+成為 Zimfarm 壓縮節點的門檻較高（建議至少 3 核心 CPU 與 2GB 記憶體）。你需要先在 Zimfarm 官網註冊帳號獲得授權。官方提供 Docker 方式讓你的設備加入分散式壓縮農場：
 
 ```bash
-wget -O /usr/local/bin/zimfarm https://raw.githubusercontent.com/openzim/zimfarm/master/worker/contrib/zimfarm.sh
-chmod +x /usr/local/bin/zimfarm
-# 依據官方文檔指示，載入認證金鑰後啟動服務
+# Zimfarm Worker 依賴 Docker 進行任務隔離，所以需要掛載 docker.sock
+docker run -d --name zimfarm-worker \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -e ZIMFARM_USERNAME=你的帳號 \
+  -e ZIMFARM_PASSWORD=你的密碼 \
+  openzim/worker:latest
 ```
 
-## 結語：選擇適合你的參與方式
+![Zimfarm 農場任務分配狀態](/images/zimfarm-real.png)
+*Zimfarm 會自動將百科資料的壓縮工作切分成無數小任務，派發給全球志願者的伺服器進行運算。*
 
-延續[上一篇](/posts/idle-computing/)提到的 **The Good Karma Kit**，如果你擁有家用 NAS 或 24 小時運作的伺服器，透過單一的 `docker-compose.yml` 即可同時部署 ArchiveWarrior、ArchiveBox 或 Zimfarm。你只需下載設定檔，並依據硬體資源將不必要的服務註解關閉，就能建立個人的公益運算節點。
+## 結語
 
-對於使用一般家用電腦的讀者，持續運行 Zimfarm 這類高耗能的壓縮任務可能不符合效益。在這種情況下，選擇性地安裝個別專案會是更好的作法。例如：在得知某個常去的論壇即將關閉時，單獨啟動 ArchiveTeam Warrior 協助抓取；或是利用 ArchiveBox 將珍藏的網頁資料儲存為本地 WARC 檔案。
+家用 NAS 掛載 ArchiveBox，閒置的舊筆電跑 ArchiveTeam Warrior，任何一台吃灰的設備都能上場。
 
-保存數位歷史不一定要依賴大型機構。透過出借閒置頻寬與算力，或是建立個人的資料備份，每個人都能為保護網路文化與知識傳遞盡一份心力。
+今晚花五分鐘，挑一個 `docker compose up -d`，讓它跑著。
