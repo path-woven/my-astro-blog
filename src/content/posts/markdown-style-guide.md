@@ -54,6 +54,26 @@ export async function getStaticPaths() {
 }
 ```
 
+```typescript
+// On-chain state updates demonstration
+type StateUpdate = Key<[ trace | standard, modified, proper dynamic_ line-height ]>;
+```
+
+---
+
+## 5. Alerts & Carousel Parser Tests
+
+> [!NOTE elevated="true"]
+> This is an elevated note for testing parser rendering.
+
+````carousel
+> [!NOTE elevated="true"]
+> Slide 1: Elevated note inside carousel test.
+<!-- slide -->
+> [!NOTE elevated="true"]
+> Slide 2: Elevated note inside carousel test.
+````
+
 ---
 
 ## 5. 表格測試 (Tables)
