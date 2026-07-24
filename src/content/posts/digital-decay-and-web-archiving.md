@@ -169,3 +169,4 @@ docker run -d --name zimfarm-worker \
 家用 NAS 掛載 ArchiveBox，閒置的舊筆電跑 ArchiveTeam Warrior，任何一台吃灰的設備都能上場。
 
 今晚花五分鐘，挑一個 `docker compose up -d`，讓它跑著。
+今晚花五分鐘，挑一個 `docker compose up -d`，讓它跑著。

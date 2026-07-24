@@ -7,8 +7,9 @@ tags:
   - guide
   - idle-computing
   - science
+cover: /images/idle-computing/idle-computing-cover.png
 ---
-![封面圖：閒置資源推動科學研究](/images/cover.png)
+![封面圖：閒置資源推動科學研究](/images/idle-computing/idle-computing-cover.png)
 
 電腦或伺服器閒置時，多數人可能會選擇挖礦，或者直接關機。但這些閒置資源其實能直接推動人類科學進展。
 
@@ -21,11 +22,9 @@ mkdir -p data
 docker-compose up -d
 ```
 
-不過，若你不想使用整合包，或者使用的是一般的個人電腦，本篇也特別聚焦其中兩個最具代表性的算力共享平台：**Folding@home** 與 **BOINC**，教你如何在不同系統上進行單獨部署。\
-\
-\**請注意：**整合包的部分項目有可能讓你的路由器的連接埠對整個網際網路開放而構成資安風險
+不過，若你不想使用整合包，或者使用的是一般的個人電腦，本篇也特別聚焦其中兩個最具代表性的算力共享平台：**Folding@home** 與 **BOINC**，教你如何在不同系統上進行單獨部署。
 
-\**請注意：**整合包的部分項目有可能讓你的路由器的連接埠對整個網際網路開放而構成資安風險
+> ⚠️ **資安提醒**：整合包的部分項目有可能讓你的路由器的連接埠對整個網際網路開放，部署前請評估資安風險與防火牆設定。
 
 ## 機器的計算極限
 
@@ -82,7 +81,7 @@ services:
 
 終端機輸入 `docker compose up -d` 啟動後，打開瀏覽器輸入 `http://你的IP:7396` 進入控制台。若具備 NVIDIA 顯卡，可於配置中掛載 GPU 資源大幅提升運算力。
 
-![Folding@home 網頁控制台介面](/images/fah-web.jpg)
+![Folding@home 網頁控制台介面](/images/idle-computing/fah-web.png)
 
 ## 平台二：BOINC
 
@@ -127,7 +126,7 @@ services:
 
 啟動後，瀏覽器輸入 `http://你的IP:3030` 即可打開視覺化介面。在新增專案時，同樣可以選擇登入 Science United、BAM! 或 GridRepublic 等帳號管理員來統一分配，或是手動為特定專案**建立專屬帳號**，完成認證就能開始貢獻算力。
 
-![BOINC Manager 專案選擇畫面](/images/boinc-manager.png)
+![BOINC Manager 專案選擇畫面](/images/idle-computing/boinc-manager.png)
 
 ---
 

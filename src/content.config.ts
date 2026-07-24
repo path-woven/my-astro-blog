@@ -9,6 +9,7 @@ const postsCollection = defineCollection({
     pubDate: z.date().or(z.string().transform((str) => new Date(str))),
     description: z.string(),
     tags: z.array(z.string()),
+    cover: z.string().optional(),
     downloadUrl: z.string().optional(),
     buyUrl: z.string().optional(),
   }),
