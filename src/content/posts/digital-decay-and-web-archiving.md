@@ -3,9 +3,10 @@ title: "當連結變成 404：數位衰退（Digital Decay）與我們的記憶�
 pubDate: 2026-06-29
 description: "探討數位衰退帶來的資料遺失危機，並介紹 ArchiveTeam Warrior, ArchiveBox 等工具，教你如何參與這場網路歷史的搶救行動。"
 tags: ["tech", "web-archiving", "digital-preservation", "idle-computing"]
+cover: /images/digital-decay-and-web-archiving/digital-decay-cover.png
 ---
 
-![封面圖：搶救消失的網頁資料](/images/digital-decay-cover.png)
+![封面圖：搶救消失的網頁資料](/images/digital-decay-and-web-archiving/digital-decay-cover.png)
 
 *（本篇為「貢獻閒置資源」系列第二期。上一篇討論[物理與醫學運算](/posts/idle-computing/)，本篇專注於網路歷史保存。）*
 
@@ -46,10 +47,10 @@ services:
 
 將上述內容存為 `docker-compose.yml` 後，執行 `docker compose up -d` 即可在背景啟動。打開 `http://localhost:8001`，就能看到網頁控制台，觀察節點正在抓取哪些頁面。
 
-![ArchiveTeam Warrior 網頁控制台設定畫面](/images/archiveteam-warrior-settings-real.png)
+![ArchiveTeam Warrior 網頁控制台設定畫面](/images/digital-decay-and-web-archiving/archiveteam-warrior-settings-real.png)
 *初次啟動時，需要進入設定頁面輸入你的暱稱 (Your nickname)，讓你的貢獻記錄在排行榜上。*
 
-![ArchiveTeam Warrior 正在運作的畫面](/images/archiveteam-warrior-working-real.png)
+![ArchiveTeam Warrior 正在運作的畫面](/images/digital-decay-and-web-archiving/archiveteam-warrior-working-real.png)
 *Warrior 實際運作中的畫面：左側顯示當前任務狀態（"The warrior is working on a project."），右側則是正在抓取的大量 URL 清單與上傳進度。*
 
 ### 部署方式 2：虛擬機 (VirtualBox / VMware)
@@ -85,7 +86,7 @@ docker-compose up -d
 
 啟動後，造訪 `http://localhost:8000` 並登入，你就能開始貼上網址，建立個人的網際網路檔案館。
 
-![ArchiveBox 封存網頁的介面](/images/archivebox-real.png)
+![ArchiveBox 封存網頁的介面](/images/digital-decay-and-web-archiving/archivebox-real.png)
 *ArchiveBox 的管理介面，輸入網址後它會在背景自動抓取，並產生 PDF 與 WARC 格式的備份。*
 
 ### 部署 pywb 解析 WARC 檔案
@@ -119,7 +120,7 @@ wb-manager add my-archive ./source/my_warc.warc.gz
 wayback
 ```
 
-![pywb Collection 搜尋介面](/images/pywb-replay.png)
+![pywb Collection 搜尋介面](/images/digital-decay-and-web-archiving/pywb-replay.png)
 *pywb 啟動後的 Collection Search Page：輸入 URL 即可搜尋已封存的網頁快照，支援在本地端完整重播 WARC 檔案中的歷史頁面。*
 
 ## 3. Kiwix 與 Zimfarm：離線版的人類大腦
@@ -145,7 +146,7 @@ services:
     command: "*.zim"
 ```
 
-![Kiwix 離線瀏覽維基百科](/images/kiwix-real.png)
+![Kiwix 離線瀏覽維基百科](/images/digital-decay-and-web-archiving/kiwix-real.png)
 *透過 Kiwix 讀取高度壓縮的 .zim 檔案，即使在沒有網路的環境，也能流暢瀏覽完整的維基百科。*
 
 ### 部署方式 (Zimfarm Worker)
@@ -161,7 +162,7 @@ docker run -d --name zimfarm-worker \
   openzim/worker:latest
 ```
 
-![Zimfarm 農場任務分配狀態](/images/zimfarm-real.png)
+![Zimfarm 農場任務分配狀態](/images/digital-decay-and-web-archiving/zimfarm-real.png)
 *Zimfarm 會自動將百科資料的壓縮工作切分成無數小任務，派發給全球志願者的伺服器進行運算。*
 
 ## 結語
