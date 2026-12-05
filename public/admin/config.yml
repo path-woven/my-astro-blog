@@ -2,7 +2,8 @@ backend:
   name: github
   repo: path-woven/my-astro-blog
   branch: main
-  editorial_workflow: true
+  
+editorial_workflow: true
 
 output:
   omit_empty_optional_fields: true
