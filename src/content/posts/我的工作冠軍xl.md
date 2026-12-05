@@ -16,6 +16,6 @@ tags:
 
 工作冠軍XL確實又厚又重、拆膠紙還會黏膠，並不是人人都能接受的日常隨身刀；但對於筆者這種手掌大、工作需要高頻拆件，又需要靠實體份量感防丟的人來說，這次雙11 算是買對了。
 
-<figure><img src="/images/markup_51857.webp" alt=""><figcaption>這把擁有 73 項功能的瑞士冠軍 XXL 功能更加全面，但已經脫離生產的需求了</figcaption></figure>
+<figure><figcaption>這把擁有 73 項功能的瑞士冠軍 XXL 功能更加全面，但已經脫離生產的需求了</figcaption></figure>
 
 本人第一次做評測經驗不足寫的不好，請多包容。
