@@ -5,6 +5,8 @@ description: 好氣啊
 tags:
   - 隨筆
   - AI
+  - Google
+  - Gemini
 cover: /images/gemini-ai-plan/refunded.webp
 ---
 
